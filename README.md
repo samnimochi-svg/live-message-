@@ -1,11 +1,36 @@
-<div align="center">
+# LIVE MESSAGE β
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+手書きの線にエフェクトをつけて、写真や動画の上に動くメッセージを作り、GIF / MP4 として書き出せる Android アプリです。
+Galaxy の旧機種のエッジパネルにあった「ライブメッセージ」にインスパイアされた、個人制作の非公式アプリです（[免責事項]を参照）。
 
-  <h1>Built with AI Studio</h2>
+> An unofficial, fan-made Android app for drawing animated handwritten messages over photos and videos and exporting them as GIF / MP4.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## 主な機能
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+- **12種類のペン**：グロー / グラデーション / スパークル / 3D（ぷっくり）/ ネオン / にくきゅう / パーティクル / ハート / スノー / 花火 / シャボン玉 / ほたる
+- **背景**：単色・グラデーション・内蔵画像・自分の写真・自分の動画（動画は秒数と範囲を選んで取り込み）
+- **タイムライン編集**：録画の途中へ戻って、別の線を描き足せる。線ごとに「ずっと残る / 時間で消える」を切り替え
+- **定規と磁石**：定規オンでまっすぐな線、磁石オンで 45 度刻みに吸い付く
+- **キャンバス比率**：1:1 / 9:16 / 16:9 / 4:3（写真・動画の背景では元のサイズ）
+- **書き出し**：GIF / MP4（最大 15 秒）。端末のギャラリーへ保存・共有
 
-</div>
+## 動作環境
+
+- Android 7.0（API 24）以上
+- 開発・動作確認：Galaxy Z Fold7
+
+## プライバシー
+
+- 作ったメッセージ・選んだ写真や動画は端末の中だけで処理され、外部へ送信しません。
+- 広告・解析ツールは入っていません。
+
+## ライセンス
+
+ソースコードは [MIT License](LICENSE) です。
+利用しているライブラリは [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を、画像などの素材の扱いは同ファイルの「素材」を参照してください。
+
+## 免責事項
+
+- 本アプリは個人が制作した**非公式**のアプリで、Samsung Electronics Co., Ltd. およびその関連会社とは**一切関係がありません**。
+- Samsung、Galaxy、およびその他の名称・ロゴは、それぞれの権利者の商標または登録商標です。本リポジトリでの言及は、着想元を説明するためのものです。
+- 本ソフトウェアは現状のまま提供され、動作や特定の目的への適合性について、いかなる保証もありません（詳しくは LICENSE を参照）。

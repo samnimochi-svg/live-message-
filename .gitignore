@@ -1,0 +1,51 @@
+# Built application files
+*.apk
+*.aar
+*.aab
+*.ap_
+*.dex
+build/
+**/build/
+/build
+/captures
+.build-outputs/
+out/
+
+# Gradle files
+.gradle/
+buildOutputCleanup/
+
+# Local configuration & environment secrets
+local.properties
+.env
+*.env.*
+!.env.example
+
+# Keystores & signing credentials (NEVER COMMIT SIGNING KEYS)
+*.jks
+*.keystore
+*.bks
+*.key
+*.p12
+*.pem
+debug.keystore
+debug.keystore.base64
+my-upload-key.jks
+
+# Google Services credentials
+google-services.json
+
+# Exported media created while testing
+*.gif.tmp
+
+# IDE files
+*.iml
+.idea/
+.vscode/
+.kotlin/
+.externalNativeBuild/
+.cxx/
+
+# OS specific files
+.DS_Store
+Thumbs.db

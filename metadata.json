@@ -1,0 +1,6 @@
+{
+  "name": "LIVE MESSAGE β",
+  "description": "An unofficial, fan-made app for drawing animated handwritten messages with neon, sparkles, and ink pens over photos and videos, and sharing them as GIF / MP4.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
