@@ -67,7 +67,7 @@ class MediaPickerFilterTest {
     @Test
     fun iconPacksThemesWallpapersContactsCamerasAndSelfAreBlocked() {
         val blockedSamples = listOf(
-            Triple(selfPkg, "com.example.MainActivity", "LIVE MESSAGE β"),
+            Triple(selfPkg, "com.example.MainActivity", "InkMotion"),
             Triple("com.example.minimal.iconpack", "com.example.minimal.MainActivity", "Minimal"),
             Triple("com.example.customizer", "com.example.customizer.IconChangerActivity", "Home"),
             Triple("com.example.app", "com.example.app.PickerActivity", "アイコンパック"),

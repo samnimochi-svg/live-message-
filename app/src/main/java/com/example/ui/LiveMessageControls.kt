@@ -117,7 +117,11 @@ fun TopActionBar(
     onToggleStraightLine: () -> Unit = {},
     snap: Boolean = true,                    // 磁石（45度刻みで吸い付く）。定規がオンのときだけ表示
     onToggleSnap: () -> Unit = {},
-    maxMs: Long = LiveTiming.MAX_RECORD_MS,  // 録画の上限（動画背景のときは、選んだ範囲の長さ）
+    maxMs: Long = LiveTiming.DEFAULT_VIDEO_CLIP_MS,  // 録画の上限（動画背景なら選択範囲、それ以外は自動停止の秒数）
+    recordedMs: Long = 0L,                   // すでに描かれている線の末尾（これより短くはできない）
+    isVideoBackground: Boolean = false,      // 動画背景のときは切り取り画面を開き直す
+    onSelectRecordLimitMs: (Long) -> Unit = {},
+    onEditVideoRange: () -> Unit = {},
     stacked: Boolean = false,                // true = 大画面の右パネル用：アイコン行 + 幅いっぱいの「完成」ボタンを縦に並べる
     aspectRatio: CanvasAspectRatio = CanvasAspectRatio.SQUARE_1_1,   // キャンバスの比率（1段目のボタンから選ぶ）
     onSelectAspectRatio: (CanvasAspectRatio) -> Unit = {},
@@ -128,7 +132,7 @@ fun TopActionBar(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp)
     ) {
-        // 1段目：キャンバスの比率ボタン + 録画時間
+        // 1段目：キャンバスの比率ボタン + 録画時間（自動停止の秒数を選択）
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -141,13 +145,13 @@ fun TopActionBar(
                 onSelectRatio = onSelectAspectRatio,
                 mediaSize = mediaSize
             )
-            Text(
-                text = stringResource(R.string.recording_progress, recordingProgress * maxMs / 1000f, maxMs / 1000f),
-                style = MaterialTheme.typography.labelSmall.copy(
-                    color = if (recordingProgress > 0.85f) Color(0xFFFF2A85) else Color(0xFF00F0FF),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp
-                )
+            RecordLimitButton(
+                recordingProgress = recordingProgress,
+                maxMs = maxMs,
+                recordedMs = recordedMs,
+                isVideoBackground = isVideoBackground,
+                onSelectLimitMs = onSelectRecordLimitMs,
+                onEditVideoRange = onEditVideoRange
             )
         }
 
@@ -441,6 +445,105 @@ fun AspectRatioButton(
                         modifier = Modifier.testTag("ratio_${ratio.name}")
                     )
                 }
+            }
+        }
+    }
+}
+
+/** 録画の上限（自動停止の秒数）を切り替えるボタン。動画背景のときは範囲を選び直す画面を開く */
+@Composable
+fun RecordLimitButton(
+    recordingProgress: Float,
+    maxMs: Long,
+    recordedMs: Long,
+    isVideoBackground: Boolean,
+    onSelectLimitMs: (Long) -> Unit,
+    onEditVideoRange: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val tintColor = if (recordingProgress > 0.85f) Color(0xFFFF2A85) else Color(0xFF00F0FF)
+
+    Box(modifier = modifier) {
+        Surface(
+            modifier = Modifier
+                .height(28.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .clickable {
+                    if (isVideoBackground) {
+                        onEditVideoRange()
+                    } else {
+                        expanded = true
+                    }
+                }
+                .testTag("btn_record_limit"),
+            color = Color(0xFF28253B),
+            shape = RoundedCornerShape(14.dp)
+        ) {
+            Row(
+                modifier = Modifier.padding(start = 10.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.recording_progress, recordingProgress * maxMs / 1000f, maxMs / 1000f),
+                    color = tintColor,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false
+                )
+                Icon(
+                    imageVector = Icons.Default.ArrowDropDown,
+                    contentDescription = stringResource(R.string.cd_record_limit),
+                    tint = Color.LightGray,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.background(Color(0xFF232035))
+        ) {
+            val hasDisabled = LiveTiming.RECORD_LIMIT_PRESETS_SEC.any { it * 1000L < recordedMs }
+            LiveTiming.RECORD_LIMIT_PRESETS_SEC.forEach { sec ->
+                val ms = sec * 1000L
+                val isSelected = ms == maxMs
+                val isEnabled = ms >= recordedMs
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = stringResource(R.string.chip_seconds, sec),
+                            color = when {
+                                !isEnabled -> Color.Gray
+                                isSelected -> Color(0xFF00F0FF)
+                                else -> Color.White
+                            },
+                            fontSize = 13.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                        )
+                    },
+                    enabled = isEnabled,
+                    onClick = {
+                        onSelectLimitMs(ms)
+                        expanded = false
+                    },
+                    modifier = Modifier.testTag("record_limit_${sec}s")
+                )
+            }
+            if (hasDisabled) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = stringResource(R.string.clip_min_note, String.format("%.1f", recordedMs / 1000f)),
+                            color = Color.Gray,
+                            fontSize = 11.sp
+                        )
+                    },
+                    enabled = false,
+                    onClick = {}
+                )
             }
         }
     }

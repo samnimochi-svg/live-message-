@@ -345,29 +345,14 @@ private fun AppHeader(
             }
             Spacer(modifier = Modifier.width(10.dp))
             Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "LIVE MESSAGE",
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 1.sp,
-                            color = Color.White
-                        )
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 0.5.sp,
+                        color = Color.White
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Surface(
-                        color = Color(0xFF00F0FF).copy(alpha = 0.2f),
-                        shape = RoundedCornerShape(6.dp)
-                    ) {
-                        Text(
-                            text = "β",
-                            color = Color(0xFF00F0FF),
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
-                        )
-                    }
-                }
+                )
                 if (showSubtitle) {
                     Text(
                         text = stringResource(R.string.main_subtitle),
@@ -434,6 +419,10 @@ private fun CompactLayout(
             snap = state.snapEnabled,
             onToggleSnap = { viewModel.toggleSnap() },
             maxMs = state.maxRecordMs,
+            recordedMs = state.recordedMs,
+            isVideoBackground = state.background is BackgroundOption.UserVideo,
+            onSelectRecordLimitMs = { viewModel.setRecordLimitMs(it) },
+            onEditVideoRange = { viewModel.reopenVideoClip() },
             // 1段目の左のボタンから、キャンバスの比率（1:1 / 9:16 / 16:9 / 4:3）を選ぶ
             aspectRatio = state.aspectRatio,
             onSelectAspectRatio = { viewModel.setAspectRatio(it) },
@@ -567,6 +556,10 @@ private fun ExpandedLayout(
                 snap = state.snapEnabled,
                 onToggleSnap = { viewModel.toggleSnap() },
                 maxMs = state.maxRecordMs,
+                recordedMs = state.recordedMs,
+                isVideoBackground = state.background is BackgroundOption.UserVideo,
+                onSelectRecordLimitMs = { viewModel.setRecordLimitMs(it) },
+                onEditVideoRange = { viewModel.reopenVideoClip() },
                 stacked = true,
                 modifier = Modifier.padding(top = 8.dp),
                 aspectRatio = state.aspectRatio,

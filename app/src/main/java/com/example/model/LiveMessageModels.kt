@@ -67,8 +67,14 @@ data class LiveStroke(
 
 /** 録画・再生まわりの共通タイミング定義 */
 object LiveTiming {
-    /** 録画の最大の長さ（15 秒） */
-    const val MAX_RECORD_MS = 15000L
+    /** 録画・動画切り取り・書き出しの最大の長さ（30 秒） */
+    const val MAX_RECORD_MS = 30000L
+
+    /** 動画切り取り・録画上限の初期の長さ（デフォルト 15 秒） */
+    const val DEFAULT_VIDEO_CLIP_MS = 15000L
+
+    /** 録画・動画切り取りの秒数プリセット（自動停止の選択肢） */
+    val RECORD_LIMIT_PRESETS_SEC: List<Int> = listOf(3, 5, 10, 15, 20, 30)
 
     /** ストローク間の待ち時間はこの長さまで圧縮（無駄な空白を再生しない） */
     const val IDLE_GAP_MS = 350L
@@ -194,7 +200,7 @@ sealed interface BackgroundOption {
      * 動画背景。長い動画から「使う範囲」だけを切り出して使う。
      *  durationMs    … 元の動画の全体の長さ
      *  clipStartMs   … 使う範囲の開始位置（元の動画の中での時刻）
-     *  clipLengthMs  … 使う範囲の長さ（0 = 先頭から最大15秒）
+     *  clipLengthMs  … 使う範囲の長さ（0 = 先頭からデフォルト15秒）
      * 編集・プレビュー・書き出しの時刻 0 が、元動画の clipStartMs にあたる。
      */
     data class UserVideo(
@@ -207,7 +213,7 @@ sealed interface BackgroundOption {
         val effectiveClipLengthMs: Long
             get() {
                 val whole = durationMs.coerceAtLeast(1000L)
-                val len = if (clipLengthMs > 0L) clipLengthMs else minOf(whole, LiveTiming.MAX_RECORD_MS)
+                val len = if (clipLengthMs > 0L) clipLengthMs else minOf(whole, LiveTiming.DEFAULT_VIDEO_CLIP_MS)
                 return len.coerceIn(500L, LiveTiming.MAX_RECORD_MS)
             }
     }
@@ -222,7 +228,7 @@ data class SavedMessage(
     val strokeCount: Int
 )
 
-/** この背景のときの録画の上限。動画背景なら「使う範囲の長さ」、それ以外は15秒 */
+/** この背景のときの録画の上限。動画背景なら「使う範囲の長さ」、それ以外は30秒 */
 fun BackgroundOption.maxRecordMs(): Long =
     if (this is BackgroundOption.UserVideo) effectiveClipLengthMs else LiveTiming.MAX_RECORD_MS
 

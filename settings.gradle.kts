@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "LIVE MESSAGE β"
+rootProject.name = "InkMotion"
 
 include(":app")

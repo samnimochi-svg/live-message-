@@ -105,10 +105,10 @@
     <string name="save_to_gallery_video">ギャラリー（ムービー）に保存</string>
     <string name="save_to_gallery_photo">写真ギャラリーに保存</string>
     <string name="time_seconds">%1$.1f秒</string>
-    <string name="share_chooser_title">ライブメッセージを共有</string>
+    <string name="share_chooser_title">InkMotionを共有</string>
     <string name="side_new_drawing">新規描画</string>
     <string name="side_bg_settings">背景設定</string>
-    <string name="side_saved_title">保存したライブメッセージ (%1$d)</string>
+    <string name="side_saved_title">保存したメッセージ (%1$d)</string>
     <string name="side_saved_empty">まだ保存されたGIFはありません。\n手書きメッセージを作成して\n「共有」または「保存」してください。</string>
     <string name="side_gif_animation">GIFアニメーション</string>
     <string name="cd_share">共有</string>
@@ -130,7 +130,7 @@
     <string name="toast_photo_applied">写真背景を適用しました（キャンバスを写真のサイズに合わせました）</string>
     <string name="toast_video_range">動画の %1$.1f〜%2$.1f 秒（%3$.1f秒間）で編集します</string>
     <string name="toast_end_reached">ここが終点です。タイムラインを戻してから描いてください（上限 %1$d秒）</string>
-    <string name="toast_record_limit">録画の上限（%1$d秒）に達しました</string>
+    <string name="toast_record_limit">録画の上限（%1$d秒）に達したため自動停止しました</string>
     <string name="toast_no_strokes_play">まだ線がありません。描いてから再生できます</string>
     <string name="toast_draw_before_preview">手書きメッセージを描いてからプレビューしてください</string>
     <string name="toast_ruler_off">定規：オフ（自由に描く）</string>
@@ -154,4 +154,6 @@
     <string name="media_picker_default_video">動画: %1$s</string>
     <string name="cd_clear_default_picker">常に使う設定を解除</string>
     <string name="media_picker_launch_failed">選択したアプリを開けませんでした</string>
+    <string name="cd_record_limit">録画上限の秒数を設定</string>
+    <string name="toast_record_limit_set">自動停止の秒数を %1$d秒 に設定しました</string>
 </resources>

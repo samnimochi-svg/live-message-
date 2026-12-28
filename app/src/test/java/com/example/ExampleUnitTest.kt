@@ -12,7 +12,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Pure JVM unit tests for LIVE MESSAGE β core models and logic.
+ * Pure JVM unit tests for InkMotion core models and logic.
  * These execute locally on host machine and in CI/CD without requiring an Android emulator or SDK download.
  */
 class ExampleUnitTest {
@@ -38,7 +38,9 @@ class ExampleUnitTest {
 
     @Test
     fun `liveTiming constants are configured correctly`() {
-        assertEquals(15000L, LiveTiming.MAX_RECORD_MS)
+        assertEquals(30000L, LiveTiming.MAX_RECORD_MS)
+        assertEquals(15000L, LiveTiming.DEFAULT_VIDEO_CLIP_MS)
+        assertEquals(listOf(3, 5, 10, 15, 20, 30), LiveTiming.RECORD_LIMIT_PRESETS_SEC)
         assertEquals(350L, LiveTiming.IDLE_GAP_MS)
         assertEquals(380f, LiveTiming.REF_WIDTH_PX, 0.001f)
     }

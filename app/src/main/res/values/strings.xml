@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LIVE MESSAGE β</string>
+    <string name="app_name" translatable="false">InkMotion</string>
     <string name="main_subtitle">Handwritten animations &amp; GIF maker</string>
     <string name="cd_history_panel">History / side panel</string>
     <string name="cd_open_side_panel">Open side panel</string>
@@ -106,10 +106,10 @@
     <string name="save_to_gallery_video">Save to gallery (movies)</string>
     <string name="save_to_gallery_photo">Save to photo gallery</string>
     <string name="time_seconds">%1$.1f s</string>
-    <string name="share_chooser_title">Share live message</string>
+    <string name="share_chooser_title">Share InkMotion</string>
     <string name="side_new_drawing">New drawing</string>
     <string name="side_bg_settings">Background</string>
-    <string name="side_saved_title">Saved live messages (%1$d)</string>
+    <string name="side_saved_title">Saved messages (%1$d)</string>
     <string name="side_saved_empty">No saved GIFs yet.\nCreate a handwritten message and\ntap Share or Save.</string>
     <string name="side_gif_animation">GIF animation</string>
     <string name="cd_share">Share</string>
@@ -131,7 +131,7 @@
     <string name="toast_photo_applied">Photo background applied (canvas resized to match the photo)</string>
     <string name="toast_video_range">Editing %1$.1f–%2$.1f s of the video (%3$.1f s long)</string>
     <string name="toast_end_reached">This is the end point. Move the timeline back before drawing (limit: %1$d s)</string>
-    <string name="toast_record_limit">Recording limit (%1$d s) reached</string>
+    <string name="toast_record_limit">Auto-stopped at the %1$d s limit</string>
     <string name="toast_no_strokes_play">No strokes yet. Draw something, then play it</string>
     <string name="toast_draw_before_preview">Draw a handwritten message before previewing</string>
     <string name="toast_ruler_off">Ruler: off (freehand)</string>
@@ -155,4 +155,6 @@
     <string name="media_picker_default_video">Video: %1$s</string>
     <string name="cd_clear_default_picker">Clear default app</string>
     <string name="media_picker_launch_failed">Could not open the selected app</string>
+    <string name="cd_record_limit">Set recording limit</string>
+    <string name="toast_record_limit_set">Auto-stop limit set to %1$d s</string>
 </resources>

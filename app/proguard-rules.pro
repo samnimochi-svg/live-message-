@@ -1,5 +1,5 @@
 # ==============================================================================
-# R8 / ProGuard rules for Live Message (release build)
+# R8 / ProGuard rules for InkMotion (release build)
 #
 # Policy: keep as little as possible. Everything that is not listed here is
 # shrunk, optimized and OBFUSCATED (class, method and field names are renamed),

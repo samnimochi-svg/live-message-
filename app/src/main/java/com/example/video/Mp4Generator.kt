@@ -353,7 +353,7 @@ object Mp4Generator {
         }
     }
 
-    /** 端末の「ムービー」フォルダ（Movies/LiveMessage）へコピー */
+    /** 端末の「ムービー」フォルダ（Movies/InkMotion）へコピー */
     suspend fun saveToGallery(context: Context, file: File): Uri? = withContext(Dispatchers.IO) {
         try {
             val resolver = context.contentResolver
@@ -361,7 +361,7 @@ object Mp4Generator {
                 put(MediaStore.Video.Media.DISPLAY_NAME, file.name)
                 put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/LiveMessage")
+                    put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/InkMotion")
                     put(MediaStore.Video.Media.IS_PENDING, 1)
                 }
             }

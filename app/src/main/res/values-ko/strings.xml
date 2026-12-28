@@ -105,10 +105,10 @@
     <string name="save_to_gallery_video">갤러리(동영상)에 저장</string>
     <string name="save_to_gallery_photo">사진 갤러리에 저장</string>
     <string name="time_seconds">%1$.1f초</string>
-    <string name="share_chooser_title">라이브 메시지 공유</string>
+    <string name="share_chooser_title">InkMotion 공유</string>
     <string name="side_new_drawing">새로 그리기</string>
     <string name="side_bg_settings">배경 설정</string>
-    <string name="side_saved_title">저장된 라이브 메시지 (%1$d)</string>
+    <string name="side_saved_title">저장된 메시지 (%1$d)</string>
     <string name="side_saved_empty">저장된 GIF가 아직 없습니다.\n손글씨 메시지를 만든 뒤\n‘공유’ 또는 ‘저장’을 눌러 주세요.</string>
     <string name="side_gif_animation">GIF 애니메이션</string>
     <string name="cd_share">공유</string>
@@ -130,7 +130,7 @@
     <string name="toast_photo_applied">사진 배경을 적용했습니다 (캔버스를 사진 크기에 맞췄습니다)</string>
     <string name="toast_video_range">동영상의 %1$.1f~%2$.1f초(%3$.1f초 분량)로 편집합니다</string>
     <string name="toast_end_reached">여기가 끝 지점입니다. 타임라인을 앞으로 되돌린 뒤 그려 주세요 (상한 %1$d초)</string>
-    <string name="toast_record_limit">녹화 한도(%1$d초)에 도달했습니다</string>
+    <string name="toast_record_limit">설정한 한도(%1$d초)에 도달하여 자동 정지했습니다</string>
     <string name="toast_no_strokes_play">아직 선이 없습니다. 그린 뒤에 재생할 수 있어요</string>
     <string name="toast_draw_before_preview">손글씨 메시지를 그린 뒤에 미리 보세요</string>
     <string name="toast_ruler_off">눈금자: 꺼짐 (자유롭게 그리기)</string>
@@ -154,4 +154,6 @@
     <string name="media_picker_default_video">동영상: %1$s</string>
     <string name="cd_clear_default_picker">항상 사용 해제</string>
     <string name="media_picker_launch_failed">선택한 앱을 열 수 없습니다</string>
+    <string name="cd_record_limit">녹화 한도 시간 설정</string>
+    <string name="toast_record_limit_set">자동 정지 시간을 %1$d초로 설정했습니다</string>
 </resources>

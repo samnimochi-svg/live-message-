@@ -57,9 +57,10 @@ data class LiveMessageUiState(
     ),
     val aspectRatio: CanvasAspectRatio = CanvasAspectRatio.SQUARE_1_1,
     val mediaSize: Pair<Int, Int>? = null, // 写真・動画を背景にしたときの、その幅×高さ（向き補正済み）
-    val recordingProgress: Float = 0f, // 0f..1f  録画時間 / 最大15秒
+    val recordingProgress: Float = 0f, // 0f..1f  録画時間 / 設定秒数
     val recordedMs: Long = 0L,
-    val maxRecordMs: Long = LiveTiming.MAX_RECORD_MS, // 録画の上限（動画背景なら「使う範囲の長さ」）
+    val selectedRecordLimitMs: Long = LiveTiming.DEFAULT_VIDEO_CLIP_MS, // 動画以外の背景で使う自動停止の秒数（初期15秒）
+    val maxRecordMs: Long = LiveTiming.DEFAULT_VIDEO_CLIP_MS, // 録画の上限（動画背景なら「使う範囲の長さ」、それ以外は selectedRecordLimitMs）
 
     // --- 編集タイムライン ---
     val editTimeMs: Long = 0L,          // 編集中の現在位置（タイムラインの再生ヘッド）
@@ -210,7 +211,12 @@ class LiveMessageViewModel(application: Application) : AndroidViewModel(applicat
     fun setBackground(option: BackgroundOption) {
         stopEditPlayback()
         _uiState.update {
-            val max = option.maxRecordMs()
+            val max = if (option is BackgroundOption.UserVideo) {
+                option.effectiveClipLengthMs
+            } else {
+                it.selectedRecordLimitMs
+            }
+            if (cachedStrokesEnd < max) limitToastShown = false
             it.copy(
                 background = option,
                 mediaSize = null,
@@ -221,6 +227,30 @@ class LiveMessageViewModel(application: Application) : AndroidViewModel(applicat
                 recordingProgress = progressOf(cachedStrokesEnd, max)
             )
         }
+    }
+
+    /** 動画以外の背景で、指定した秒数（3/5/10/15/20/30秒）で自動停止するよう上限を設定 */
+    fun setRecordLimitMs(limitMs: Long) {
+        val st = _uiState.value
+        if (st.isDrawing || st.background is BackgroundOption.UserVideo) return
+        val target = limitMs.coerceIn(1000L, LiveTiming.MAX_RECORD_MS)
+        if (target < cachedStrokesEnd) {
+            showToast(R.string.clip_min_note, String.format("%.1f", cachedStrokesEnd / 1000f))
+            return
+        }
+        stopEditPlayback()
+        val newCursor = st.editTimeMs.coerceAtMost(target)
+        if (cachedStrokesEnd < target) limitToastShown = false
+        _uiState.update {
+            it.copy(
+                selectedRecordLimitMs = target,
+                maxRecordMs = target,
+                editTimeMs = newCursor,
+                isTimelineView = newCursor < cachedStrokesEnd,
+                recordingProgress = progressOf(cachedStrokesEnd, target)
+            )
+        }
+        showToast(R.string.toast_record_limit_set, target / 1000L)
     }
 
     fun setAspectRatio(ratio: CanvasAspectRatio) {
@@ -249,12 +279,14 @@ class LiveMessageViewModel(application: Application) : AndroidViewModel(applicat
             val photoOption = BackgroundOption.UserPhoto(uri.toString())
             stopEditPlayback()
             _uiState.update {
+                val max = it.selectedRecordLimitMs
+                if (cachedStrokesEnd < max) limitToastShown = false
                 it.copy(
                     background = photoOption,
                     mediaSize = size,
                     isBgPickerOpen = false,
-                    maxRecordMs = LiveTiming.MAX_RECORD_MS,
-                    recordingProgress = progressOf(cachedStrokesEnd, LiveTiming.MAX_RECORD_MS)
+                    maxRecordMs = max,
+                    recordingProgress = progressOf(cachedStrokesEnd, max)
                 )
             }
             showToast(R.string.toast_photo_applied)
@@ -271,7 +303,7 @@ class LiveMessageViewModel(application: Application) : AndroidViewModel(applicat
             val size = BackgroundMediaHelper.getVideoSize(getApplication(), uri)
             val maxLen = minOf(duration, LiveTiming.MAX_RECORD_MS).coerceAtLeast(500L)
             val minLen = minOf(cachedStrokesEnd, maxLen).coerceAtLeast(500L)
-            val initialLen = minOf(10_000L, maxLen).coerceAtLeast(minLen)
+            val initialLen = minOf(LiveTiming.DEFAULT_VIDEO_CLIP_MS, maxLen).coerceAtLeast(minLen)
             _uiState.update {
                 it.copy(
                     isBgPickerOpen = false,
@@ -329,6 +361,7 @@ class LiveMessageViewModel(application: Application) : AndroidViewModel(applicat
         )
         stopEditPlayback()
         val newCursor = if (p.isReedit) _uiState.value.editTimeMs.coerceAtMost(len) else 0L
+        if (cachedStrokesEnd < len) limitToastShown = false
         _uiState.update {
             it.copy(
                 background = option,
@@ -419,6 +452,8 @@ class LiveMessageViewModel(application: Application) : AndroidViewModel(applicat
                         showToast(R.string.toast_record_limit, max / 1000)
                     }
                     _uiState.update { it.copy(editTimeMs = max) }
+                    finishStroke()
+                    break
                 } else {
                     _uiState.update { it.copy(editTimeMs = t) }
                 }
