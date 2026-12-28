@@ -157,4 +157,8 @@
     <string name="media_picker_launch_failed">Could not open the selected app</string>
     <string name="cd_record_limit">Set recording limit</string>
     <string name="toast_record_limit_set">Auto-stop limit set to %1$d s</string>
+    <string name="gif_quality_label">Quality</string>
+    <string name="gif_quality_lite">Lite</string>
+    <string name="gif_quality_balanced">Balanced</string>
+    <string name="gif_quality_high">High</string>
 </resources>

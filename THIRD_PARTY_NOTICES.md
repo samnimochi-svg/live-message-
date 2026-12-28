@@ -28,7 +28,7 @@ Android Gradle Plugin、KSP、Secrets Gradle Plugin、Google Services Plugin な
 
 | ファイル | 内容 | 権利・出典（要記入） |
 | --- | --- | --- |
-| `app/src/main/res/drawable/ink_motion_icon_1798421341132.jpg`、`app/src/main/res/mipmap-*/ic_launcher*.png` | アプリアイコン | AI 画像生成で作成：<使ったサービス名> |
+| `app/src/main/res/drawable/ic_ink_motion_final.png`、`app/src/main/res/mipmap-*/ic_launcher*.png` | アプリアイコン | AI 画像生成で作成：<使ったサービス名> |
 | `docs/banner.jpg`、`docs/foldable_ui.jpg` | README 用ビジュアル画像（APK には含まれません） | AI 画像生成で作成：<使ったサービス名> |
 | `app/src/main/res/drawable/bg_night_city.jpg` | 内蔵の背景画像 | <出典・生成方法・ライセンス> |
 | `app/src/main/res/drawable/bg_sunset_ocean.jpg` | 内蔵の背景画像 | <出典・生成方法・ライセンス> |

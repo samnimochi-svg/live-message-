@@ -4,7 +4,7 @@
 
 <br />
 
-<img src="app/src/main/res/drawable/ink_motion_icon_1798421341132.jpg" alt="InkMotion Icon" width="96" />
+<img src="app/src/main/res/drawable/ic_ink_motion_final.png" alt="InkMotion Icon" width="96" />
 
 # InkMotion
 
@@ -68,7 +68,7 @@
 
 | 形式 | 上限・初期値 | フレームレート | 保存先・特徴 |
 | :--- | :--- | :--- | :--- |
-| **GIF** | 最大 **30 秒**（初期 **15 秒**） | 25 fps（最大 750 コマ） | `Pictures/InkMotion`<br>差分透過・最小矩形クロップ・重複フレーム統合・専用パレットで**画質と滑らかさを保ったまま軽量化** |
+| **GIF** | 最大 **30 秒**（初期 **15 秒**） | 最大約 33 fps（最大 1,000 コマ） | `Pictures/InkMotion`<br>**軽量 / バランス / 高画質** の 3 段階プリセット。差分透過・ノイズ抑制・量子化フィードバック・共有パレット・誤差拡散ディザリング・遅延クリア LZW・可変フレーム間隔で**画質と滑らかさを保ったまま軽量化** |
 | **MP4** | 最大 **30 秒**（初期 **15 秒**） | 30 fps（最大 900 コマ） | `Movies/InkMotion`<br>H.264 エンコードによる高画質・高解像度動画出力 |
 
 ---

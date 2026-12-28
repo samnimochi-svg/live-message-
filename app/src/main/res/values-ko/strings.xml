@@ -156,4 +156,8 @@
     <string name="media_picker_launch_failed">선택한 앱을 열 수 없습니다</string>
     <string name="cd_record_limit">녹화 한도 시간 설정</string>
     <string name="toast_record_limit_set">자동 정지 시간을 %1$d초로 설정했습니다</string>
+    <string name="gif_quality_label">화질</string>
+    <string name="gif_quality_lite">경량</string>
+    <string name="gif_quality_balanced">균형</string>
+    <string name="gif_quality_high">고화질</string>
 </resources>

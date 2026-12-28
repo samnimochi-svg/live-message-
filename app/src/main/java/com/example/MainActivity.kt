@@ -210,6 +210,8 @@ fun LiveMessageApp(
                 isSavedToGallery = state.isSavedToGallery,
                 exportFormat = state.exportFormat,
                 onSetExportFormat = { viewModel.setExportFormat(it) },
+                gifQuality = state.gifQuality,
+                onSetGifQuality = { viewModel.setGifQuality(it) },
                 onExportAndShare = {
                     if (state.lastExportedFile != null) {
                         shareGifFile(context, state.lastExportedFile!!)

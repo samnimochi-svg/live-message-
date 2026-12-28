@@ -8,6 +8,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.R
 import com.example.gif.GifGenerator
+import com.example.gif.GifQuality
 import com.example.model.BackgroundOption
 import com.example.model.CanvasAspectRatio
 import com.example.model.GradientPreset
@@ -82,6 +83,7 @@ data class LiveMessageUiState(
     val lastExportedFile: File? = null,
     val isSavedToGallery: Boolean = false,
     val exportFormat: ExportFormat = ExportFormat.GIF,
+    val gifQuality: GifQuality = GifQuality.BALANCED,
     val savedMessages: List<SavedMessage> = emptyList(),
     val isEdgePanelOpen: Boolean = false,
     val isColorPickerOpen: Boolean = false,
@@ -894,6 +896,13 @@ class LiveMessageViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    fun setGifQuality(quality: GifQuality) {
+        if (_uiState.value.gifQuality == quality) return
+        _uiState.update {
+            it.copy(gifQuality = quality, lastExportedFile = null, isSavedToGallery = false)
+        }
+    }
+
     fun exportMedia(onSuccess: (File) -> Unit = {}) {
         val strokes = _uiState.value.strokes
         if (strokes.isEmpty()) {
@@ -914,6 +923,7 @@ class LiveMessageViewModel(application: Application) : AndroidViewModel(applicat
                     background = _uiState.value.background,
                     aspectRatio = _uiState.value.aspectRatio,
                     canvasRatio = _uiState.value.mediaSize?.let { _uiState.value.canvasRatio },
+                    quality = _uiState.value.gifQuality,
                     onProgress = progress
                 )
                 ExportFormat.MP4 -> Mp4Generator.generateMp4(

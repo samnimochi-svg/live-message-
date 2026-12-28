@@ -74,6 +74,7 @@ import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.example.drawing.StrokeRenderer
 import com.example.gif.GifGenerator
+import com.example.gif.GifQuality
 import com.example.model.BackgroundOption
 import com.example.video.ExportFormat
 import androidx.compose.foundation.clickable
@@ -108,6 +109,8 @@ fun LivePreviewDialog(
     isSavedToGallery: Boolean,
     exportFormat: ExportFormat,
     onSetExportFormat: (ExportFormat) -> Unit,
+    gifQuality: GifQuality = GifQuality.BALANCED,
+    onSetGifQuality: (GifQuality) -> Unit = {},
     onExportAndShare: () -> Unit,
     onSaveToGallery: () -> Unit
 ) {
@@ -440,6 +443,56 @@ fun LivePreviewDialog(
                                 color = if (selected) Color(0xFF0D0C15) else Color.White,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                 fontSize = 13.sp
+                            )
+                        }
+                    }
+                }
+
+                // GIF 画質プリセット（軽量 / バランス / 高画質）
+                AnimatedVisibility(
+                    visible = exportFormat == ExportFormat.GIF,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    FlowRow(
+                        modifier = Modifier
+                            .fillMaxWidth(w)
+                            .padding(bottom = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.gif_quality_label),
+                            color = Color.Gray,
+                            fontSize = 11.sp,
+                            modifier = Modifier.padding(top = 15.dp, end = 2.dp)
+                        )
+                        GifQuality.values().forEach { quality ->
+                            val isSelected = gifQuality == quality
+                            val labelRes = when (quality) {
+                                GifQuality.LITE -> R.string.gif_quality_lite
+                                GifQuality.BALANCED -> R.string.gif_quality_balanced
+                                GifQuality.HIGH -> R.string.gif_quality_high
+                            }
+                            FilterChip(
+                                selected = isSelected,
+                                enabled = !isExporting,
+                                onClick = { onSetGifQuality(quality) },
+                                label = {
+                                    Text(
+                                        text = stringResource(labelRes),
+                                        fontSize = 11.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = Color(0xFF00F0FF),
+                                    selectedLabelColor = Color(0xFF0D0C15),
+                                    containerColor = Color(0xFF232035),
+                                    labelColor = Color.LightGray
+                                ),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.testTag("gif_quality_${quality.name.lowercase()}")
                             )
                         }
                     }

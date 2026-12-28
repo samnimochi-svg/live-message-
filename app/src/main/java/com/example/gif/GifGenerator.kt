@@ -34,21 +34,14 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import kotlin.math.roundToInt
 
 object GifGenerator {
 
-    /**
-     * 1 コマの長さ。GIF は 1/100 秒単位なので 40ms = 4/100 秒（= 25 コマ/秒）で誤差なし。
-     * （以前は 60ms = 約 17 コマ/秒。もっと滑らかにしたければ 30 や 20 にする。
-     *   小さくするほどコマ数が増えて、ファイルも大きくなる）
-     */
-    private const val FRAME_DELAY_MS = 40
-
-    /** 最大コマ数（40ms × 750 = 30 秒） */
-    private const val MAX_FRAMES = 750
-
     /** 1 コマ分の作業用メモリ（描画先 Bitmap と画素配列）。使い回してメモリ確保を減らす */
     private class Work(val bitmap: Bitmap, val pixels: IntArray)
+
+    private fun evenPx(value: Float): Int = ((value / 2f).roundToInt() * 2).coerceAtLeast(16)
 
     suspend fun generateGif(
         context: Context,
@@ -57,6 +50,7 @@ object GifGenerator {
         aspectRatio: CanvasAspectRatio,
         fadeOut: Boolean = false,
         canvasRatio: Float? = null,   // 写真・動画の背景のとき：そのサイズの縦横比（null なら aspectRatio を使う）
+        quality: GifQuality = GifQuality.BALANCED,
         onProgress: (Float) -> Unit
     ): Result<File> = withContext(Dispatchers.IO) {
         var videoReader: BackgroundMediaHelper.VideoFrameReader? = null
@@ -68,21 +62,28 @@ object GifGenerator {
                 return@withContext Result.failure(IllegalArgumentException("No strokes were drawn"))
             }
 
-            // 出力サイズ（長辺 400px 前後）
+            val baseDelayMs = quality.frameDelayMs
+            val maxFrames = quality.maxFrames
+            val encodeOptions = GifEncodeOptions.fromQuality(quality)
+
+            // 出力サイズ（画質プリセットに応じて解像度を調整）
             val (targetW, targetH) = if (canvasRatio != null) {
-                // 背景の写真・動画と同じ縦横比（長辺 480px）
-                if (canvasRatio >= 1f) 480 to (480f / canvasRatio).toInt().coerceAtLeast(16)
-                else (480f * canvasRatio).toInt().coerceAtLeast(16) to 480
-            } else when (aspectRatio) {
-                CanvasAspectRatio.SQUARE_1_1 -> 400 to 400
-                CanvasAspectRatio.PORTRAIT_9_16 -> 288 to 512
-                CanvasAspectRatio.LANDSCAPE_16_9 -> 512 to 288
-                CanvasAspectRatio.STANDARD_4_3 -> 440 to 330
+                val longSide = quality.maxLongSidePhoto.toFloat()
+                if (canvasRatio >= 1f) evenPx(longSide) to evenPx(longSide / canvasRatio)
+                else evenPx(longSide * canvasRatio) to evenPx(longSide)
+            } else {
+                val scale = quality.presetScale
+                when (aspectRatio) {
+                    CanvasAspectRatio.SQUARE_1_1 -> evenPx(400f * scale) to evenPx(400f * scale)
+                    CanvasAspectRatio.PORTRAIT_9_16 -> evenPx(288f * scale) to evenPx(512f * scale)
+                    CanvasAspectRatio.LANDSCAPE_16_9 -> evenPx(512f * scale) to evenPx(288f * scale)
+                    CanvasAspectRatio.STANDARD_4_3 -> evenPx(440f * scale) to evenPx(330f * scale)
+                }
             }
 
             // タイミング：プレビューと同じ（録画した実時間 + エフェクトの余韻）
             val totalDuration = strokes.totalDurationMs(fadeOut, background.minTotalMs())
-            val frameCount = ((totalDuration + FRAME_DELAY_MS - 1) / FRAME_DELAY_MS).toInt().coerceIn(12, MAX_FRAMES)
+            val frameCount = ((totalDuration + baseDelayMs - 1) / baseDelayMs).toInt().coerceIn(12, maxFrames)
             val recordedMs = strokes.recordedDurationMs()
 
             // 背景の準備
@@ -123,66 +124,76 @@ object GifGenerator {
             outputStream = stream
 
             val encoder = GifEncoder()
-            encoder.setDelay(FRAME_DELAY_MS)
+            encoder.setDelay(baseDelayMs)
             encoder.setRepeat(0) // Infinite loop
             encoder.start(stream)
-            encoder.begin(targetW, targetH)
 
-            // 並列に処理するスレッド（描画と差分エンコードをそれぞれ複数スレッドで同時に進める）
+            // 並列描画スレッド（描画を並列化し、量子化フィードバック付き差分エンコードは順序通りに実行）
             val threads = (Runtime.getRuntime().availableProcessors() - 1).coerceIn(2, 6)
             val exec = Executors.newFixedThreadPool(threads)
             executor = exec
             val dispatcher = exec.asCoroutineDispatcher()
             val maxInFlight = threads * 2
             val pool = ConcurrentLinkedQueue<Work>()
-            val deltaTracker = GifDeltaTracker(targetW, targetH)
+            val deltaTracker = GifDeltaTracker(targetW, targetH, quality.noiseThreshold)
 
-            class EncodeJob(val deferred: Deferred<EncodedFrame>, var delayMs: Int)
+            var globalPalette: IntArray? = null
+            var headerInitialized = false
+            var hasEmittedFirstFrame = false
+            var lastEmittedDelayMs = 0
 
             coroutineScope {
                 val renderInFlight = ArrayDeque<Deferred<Work>>()
-                val encodeInFlight = ArrayDeque<EncodeJob>()
                 var processed = 0
-                var written = 0
-
-                suspend fun flushOldestEncode() {
-                    val job = encodeInFlight.removeFirst()
-                    val encoded = job.deferred.await()
-                    encoder.writeEncodedFrame(encoded, job.delayMs)
-                    written++
-                    onProgress(((processed + written).toFloat() / (frameCount * 2f)).coerceIn(0f, 1f))
-                }
 
                 suspend fun consumeOldestRender() {
                     val work = renderInFlight.removeFirst().await()
-                    val delta = try {
-                        deltaTracker.nextDelta(work.pixels)
+                    try {
+                        val delta = deltaTracker.nextDeltaForFeedback(work.pixels)
+                        if (delta == null) {
+                            // 完全一致またはノイズしきい値以下：直前フレームの表示時間を延ばすだけ
+                            encoder.addDuplicateDelay(baseDelayMs)
+                            lastEmittedDelayMs += baseDelayMs
+                        } else if (
+                            hasEmittedFirstFrame &&
+                            quality.adaptiveQuietRatio > 0f &&
+                            delta.changedRatio <= quality.adaptiveQuietRatio &&
+                            lastEmittedDelayMs + baseDelayMs <= quality.adaptiveMaxDelayMs
+                        ) {
+                            // 可変フレーム間隔：極小変化コマは間隔をまとめて容量を抑える
+                            encoder.addDuplicateDelay(baseDelayMs)
+                            lastEmittedDelayMs += baseDelayMs
+                        } else {
+                            if (!headerInitialized) {
+                                globalPalette = if (quality.allowGlobalPalette) {
+                                    GifEncoder.buildGlobalPalette(delta.pixels, minOf(quality.maxColors, 255))
+                                } else {
+                                    null
+                                }
+                                encoder.begin(targetW, targetH, globalPalette)
+                                headerInitialized = true
+                            }
+                            val encoded = GifEncoder.encodeDeltaFrameWithFeedback(
+                                delta = delta,
+                                options = encodeOptions,
+                                fixedPalette = globalPalette,
+                                recordQuantizedPixels = true
+                            )
+                            deltaTracker.commitQuantized(delta, work.pixels, encoded.quantizedPixels)
+                            encoder.writeEncodedFrame(encoded.frame, baseDelayMs)
+                            hasEmittedFirstFrame = true
+                            lastEmittedDelayMs = baseDelayMs
+                        }
                     } finally {
                         pool.offer(work)
                     }
                     processed++
-                    if (delta == null) {
-                        if (encodeInFlight.isNotEmpty()) {
-                            encodeInFlight.last().delayMs += FRAME_DELAY_MS
-                        } else {
-                            encoder.addDuplicateDelay(FRAME_DELAY_MS)
-                        }
-                        written++
-                        onProgress(((processed + written).toFloat() / (frameCount * 2f)).coerceIn(0f, 1f))
-                    } else {
-                        encodeInFlight.addLast(
-                            EncodeJob(
-                                deferred = async(dispatcher) { GifEncoder.encodeDeltaFrame(delta) },
-                                delayMs = FRAME_DELAY_MS
-                            )
-                        )
-                        while (encodeInFlight.size >= maxInFlight) flushOldestEncode()
-                    }
+                    onProgress((processed.toFloat() / frameCount.toFloat()).coerceIn(0f, 1f))
                 }
 
                 for (frameIdx in 0 until frameCount) {
                     ensureActive()
-                    val currentAnimTime = frameIdx * FRAME_DELAY_MS.toLong()
+                    val currentAnimTime = frameIdx * baseDelayMs.toLong()
                     val currentCutoffTime = minOf(currentAnimTime, recordedMs)
 
                     // 背景（動画は 1 コマずつ順番に読む必要があるので、ここ＝1 本のスレッドで読む）
@@ -227,9 +238,11 @@ object GifGenerator {
                     while (renderInFlight.size >= maxInFlight) consumeOldestRender()
                 }
                 while (renderInFlight.isNotEmpty()) consumeOldestRender()
-                while (encodeInFlight.isNotEmpty()) flushOldestEncode()
             }
 
+            if (!headerInitialized) {
+                encoder.begin(targetW, targetH, null)
+            }
             encoder.finish()
             stream.close()
             outputStream = null
