@@ -26,12 +26,11 @@ Android Gradle Plugin、KSP、Secrets Gradle Plugin、Google Services Plugin な
 
 リポジトリに含まれる画像は、**ソースコードの MIT License の対象外**です。公開前に、次の点を確認し、必要なら下の表を書き換えてください。
 
-| ファイル | 内容 | 権利・出典（要記入） |
+| ファイル | 内容 | 権利・出典 |
 | --- | --- | --- |
-| `app/src/main/res/drawable/ic_ink_motion_final.png`、`app/src/main/res/mipmap-*/ic_launcher*.png` | アプリアイコン | AI 画像生成で作成：<使ったサービス名> |
-| `docs/banner.jpg`、`docs/foldable_ui.jpg` | README 用ビジュアル画像（APK には含まれません） | AI 画像生成で作成：<使ったサービス名> |
-| `app/src/main/res/drawable/bg_night_city.jpg` | 内蔵の背景画像 | <出典・生成方法・ライセンス> |
-| `app/src/main/res/drawable/bg_sunset_ocean.jpg` | 内蔵の背景画像 | <出典・生成方法・ライセンス> |
-| `public/assets/aistudio/Gemini_Generated_Image_*.jpeg` | 生成画像（アプリからは使っていません） | 不要なら削除してください |
+| `app/src/main/res/drawable/ic_ink_motion_final.png`、`app/src/main/res/mipmap-*/ic_launcher*.png` | アプリアイコン | Google AI（画像生成）で作成・トリミング調整 |
+| `docs/banner.jpg`、`docs/foldable_ui.jpg` | README 用ビジュアル画像（APK には含まれません） | Google AI（画像生成・C2PA メタデータあり）で作成 |
+| `app/src/main/res/drawable/bg_night_city.jpg` | 内蔵の背景画像（夜景ボケ） | Google AI（画像生成・SynthID / C2PA メタデータあり）で作成 |
+| `app/src/main/res/drawable/bg_sunset_ocean.jpg` | 内蔵の背景画像（夕暮れビーチ） | Google AI（画像生成・SynthID / C2PA メタデータあり）で作成 |
 
-AI で生成した画像を使う場合は、使ったサービスの利用規約で、公開・再配布・商用利用が許されているかを確認してください。
+AI で生成した画像を使う場合は、利用したサービスの規約（公開・再配布・商用利用の条件）を確認してください。
