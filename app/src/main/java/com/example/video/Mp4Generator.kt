@@ -112,8 +112,8 @@ object Mp4Generator {
 
             // 出力先
             val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-            val outputDir = File(context.cacheDir, "live_messages").apply { mkdirs() }
-            val file = File(outputDir, "LIVE_MSG_$timeStamp.mp4")
+            val outputDir = File(context.cacheDir, "ink_motion").apply { mkdirs() }
+            val file = File(outputDir, "INK_MOTION_$timeStamp.mp4")
             outputFile = file
 
             // エンコーダ設定

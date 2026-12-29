@@ -117,8 +117,8 @@ object GifGenerator {
 
             // 出力ファイル
             val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-            val outputDir = File(context.cacheDir, "live_messages").apply { mkdirs() }
-            val file = File(outputDir, "LIVE_MSG_$timeStamp.gif")
+            val outputDir = File(context.cacheDir, "ink_motion").apply { mkdirs() }
+            val file = File(outputDir, "INK_MOTION_$timeStamp.gif")
             outputFile = file
             val stream = BufferedOutputStream(FileOutputStream(file), 64 * 1024)
             outputStream = stream

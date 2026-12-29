@@ -986,7 +986,7 @@ class LiveMessageViewModel(application: Application) : AndroidViewModel(applicat
 
     private fun loadSavedMessages() {
         viewModelScope.launch {
-            val dir = File(getApplication<Application>().cacheDir, "live_messages")
+            val dir = File(getApplication<Application>().cacheDir, "ink_motion")
             if (dir.exists()) {
                 val files = dir.listFiles { f -> f.extension == "gif" }?.sortedByDescending { it.lastModified() } ?: emptyList()
                 val list = files.map { f ->

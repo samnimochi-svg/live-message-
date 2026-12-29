@@ -8,7 +8,7 @@ import org.junit.Test
 
 class MediaPickerFilterTest {
 
-    private val selfPkg = "com.aistudio.livemessage.test"
+    private val selfPkg = "com.ichini.inkmotion.test"
 
     @Test
     fun preferredGalleriesAreAllowedForPickAndGetContent() {
